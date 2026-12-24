@@ -1,72 +1,113 @@
-# Project #10 - Argent Bank API
+# Argent Bank
 
-This codebase contains the code needed to run the backend for Argent Bank.
+Application web de la banque Argent Bank : page d'accueil, connexion, page profil réservée à l'utilisateur connecté et modification de son nom.
 
-## Getting Started
+Le dépôt contient le back-end fourni par OpenClassrooms (dossier `server/`) et le front-end en React (dossier `frontend/`). Projet réalisé dans le cadre du parcours Développeur Web d'OpenClassrooms.
 
-### Prerequisites
+## Technologies
 
-Argent Bank uses the following tech stack:
+- Front-end : React 19 avec Vite, Redux Toolkit, React Router, Sass, PropTypes
+- Back-end (fourni) : Node.js, Express, MongoDB, JWT
 
-- [Node.js v12](https://nodejs.org/en/)
-- [MongoDB Community Server](https://www.mongodb.com/try/download/community)
+## Organisation du dépôt
 
-Please make sure you have the right versions and download both packages. You can verify this by using the following commands in your terminal:
-
-```bash
-# Check Node.js version
-node --version
-
-# Check Mongo version
-mongo --version
+```
+frontend/   application React
+server/     API fournie (routes /api/v1/user/...)
+designs/    maquettes HTML/CSS et wireframes d'origine
+swagger.yaml  documentation de l'API existante
 ```
 
-### Instructions
+## Lancer le back-end
 
-1. Fork this repo
-1. Clone the repo onto your computer
-1. Open a terminal window in the cloned project
-1. Run the following commands:
+Le back-end demande Node.js 12 et MongoDB. Deux façons de le lancer.
+
+### Avec Node 12 et MongoDB installés
 
 ```bash
-# Install dependencies
 npm install
-
-# Start local dev server
 npm run dev:server
+```
 
-# Populate database with two users
+Puis, dans un second terminal, une fois le serveur lancé :
+
+```bash
 npm run populate-db
 ```
 
-Your server should now be running at http://locahost:3001 and you will now have two users in your MongoDB database!
+### Avec Docker
 
-## Populated Database Data
+Sur un Mac récent (puce Apple), le paquet `bcrypt` du back-end ne s'installe pas avec les versions actuelles de Node. Docker permet de lancer le serveur avec Node 12 sans rien installer d'autre :
 
-Once you run the `populate-db` script, you should have two users in your database:
+```bash
+docker network create argentbank-net
+docker run -d --name argentbank-mongo --network argentbank-net mongo:4.4
+docker run -d --name argentbank-api --platform linux/amd64 --network argentbank-net \
+  -p 3001:3001 -e DATABASE_URL=mongodb://argentbank-mongo/argentBankDB \
+  -v "$PWD":/app -v /app/node_modules -w /app node:12 sh -c "npm ci && npm run server"
+```
 
-### Tony Stark
+Attendre le message `Database successfully connected` (`docker logs argentbank-api`), puis remplir la base :
 
-- First Name: `Tony`
-- Last Name: `Stark`
-- Email: `tony@stark.com`
-- Password: `password123`
+```bash
+docker exec argentbank-api npm run populate-db
+```
 
-### Steve Rogers
+Les fois suivantes, `docker start argentbank-mongo argentbank-api` suffit.
 
-- First Name: `Steve`,
-- Last Name: `Rogers`,
-- Email: `steve@rogers.com`,
-- Password: `password456`
+Dans les deux cas, l'API répond sur http://localhost:3001 et sa documentation est sur http://localhost:3001/api-docs.
 
-## API Documentation
+### Comptes de test
 
-To learn more about how the API works, once you have started your local environment, you can visit: http://localhost:3001/api-docs
+| Prénom | Nom | E-mail | Mot de passe |
+|---|---|---|---|
+| Tony | Stark | tony@stark.com | password123 |
+| Steve | Rogers | steve@rogers.com | password456 |
 
-## Design Assets
+## Lancer le front-end
 
-Static HTML and CSS has been created for most of the site and is located in: `/designs`.
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-For some of the dynamic features, like toggling user editing, there is a mock-up for it in `/designs/wireframes/edit-user-name.png`.
+L'application s'ouvre à l'adresse affichée dans le terminal (par défaut http://localhost:5173).
 
-And for the API model that you will be proposing for transactitons, the wireframe can be found in `/designs/wireframes/transactions.png`.
+| Variable (.env) | Rôle | Valeur par défaut |
+|---|---|---|
+| `VITE_API_URL` | Adresse de l'API | `http://localhost:3001/api/v1` |
+
+### Scripts
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Version de production dans `dist/` |
+| `npm run preview` | Sert la version de production en local |
+| `npm run lint` | Vérifie le code avec oxlint |
+
+### Organisation du code
+
+```
+src/
+  pages/       Home, Login, Profile, NotFound
+  components/  Layout, Header, Footer, ProtectedRoute, Account, FeatureItem, EditNameForm
+  services/    apiClient.js (fetch), userService.js (routes de l'API), tokenStorage.js
+  store/       store.js, authSlice.js (connexion), userSlice.js (profil)
+  styles/      variables Sass et styles globaux
+  assets/      logo et images
+```
+
+## Fonctionnement
+
+- Pages : `/` (accueil), `/login` (connexion), `/profile` (profil, réservé aux utilisateurs connectés). Une autre adresse affiche une page 404.
+- À la connexion, l'API renvoie un token JWT. Il est gardé dans le store Redux et dans le navigateur : `localStorage` si « Remember me » est cochée, `sessionStorage` sinon. Un rechargement de la page ne déconnecte donc pas.
+- Les routes protégées de l'API reçoivent le token dans l'en-tête `Authorization: Bearer <token>`. Si l'API répond 401 (token expiré ou invalide), l'utilisateur est déconnecté.
+- La déconnexion efface le token du store et du navigateur (l'API n'a pas de route de déconnexion).
+- Les comptes bancaires de la page profil sont des données d'exemple écrites dans le code : l'API n'a pas encore de route pour les comptes.
+
+## Suivi
+
+L'avancement est suivi avec les Issues du dépôt (#1 à #6), créées à partir des modèles de `.github/ISSUE_TEMPLATE`.
