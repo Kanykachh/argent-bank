@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { loginUser } from '../services/userService'
-import { readToken, saveToken } from '../services/tokenStorage'
+import { clearToken, readToken, saveToken } from '../services/tokenStorage'
 
 /**
  * Connexion : appelle l'API puis range le token selon "Remember me".
@@ -58,4 +58,16 @@ const authSlice = createSlice({
 })
 
 export const { logout } = authSlice.actions
+
+/**
+ * Déconnexion : efface le token du navigateur puis vide le store.
+ * Thunk écrit à la main car le reducer logout ne doit pas toucher au stockage.
+ */
+export function signOut() {
+  return (dispatch) => {
+    clearToken()
+    dispatch(logout())
+  }
+}
+
 export default authSlice.reducer

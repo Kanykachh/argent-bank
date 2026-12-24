@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { signOut } from '../store/authSlice'
 import logo from '../assets/img/argentBankLogo.png'
 import './Header.scss'
 
@@ -9,6 +10,7 @@ import './Header.scss'
  */
 function Header() {
   const token = useSelector((state) => state.auth.token)
+  const dispatch = useDispatch()
 
   return (
     <nav className="main-nav">
@@ -22,7 +24,12 @@ function Header() {
       </Link>
       <div>
         {token ? (
-          <Link className="main-nav-item" to="/">
+          // Le lien ramène à l'accueil, le clic vide la session
+          <Link
+            className="main-nav-item"
+            to="/"
+            onClick={() => dispatch(signOut())}
+          >
             <i className="fa fa-sign-out"></i> Sign Out
           </Link>
         ) : (
