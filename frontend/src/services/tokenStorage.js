@@ -18,7 +18,12 @@ export function saveToken(token, remember) {
  * @returns {string|null}
  */
 export function readToken() {
-  return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY)
+  try {
+    return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY)
+  } catch {
+    // Stockage bloqué par le navigateur : l'utilisateur devra se reconnecter
+    return null
+  }
 }
 
 /** Supprime le token des deux stockages. */

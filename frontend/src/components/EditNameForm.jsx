@@ -32,8 +32,11 @@ function EditNameForm({ firstName, lastName, onSave, onCancel }) {
     setIsSaving(true)
     try {
       await onSave(trimmedFirstName, trimmedLastName)
-    } catch (message) {
-      setError(message)
+    } catch (error) {
+      // onSave rejette avec un message (rejectWithValue), sinon message générique
+      setError(
+        typeof error === 'string' ? error : 'Unable to save your name. Please try again later.',
+      )
       setIsSaving(false)
     }
   }

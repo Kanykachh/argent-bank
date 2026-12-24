@@ -21,6 +21,21 @@
   }
 }
 
+// Sign Out est une action, donc un bouton, affiché comme les liens
+.main-nav-button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: bold;
+  color: $color-text;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .main-nav-logo {
   display: flex;
   align-items: center;

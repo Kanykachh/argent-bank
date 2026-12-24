@@ -15,6 +15,8 @@ function Login() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const isLoading = useSelector((state) => state.auth.status === 'loading')
+  // Erreur de connexion ou session expirée, rangée dans le store par authSlice
+  const authError = useSelector((state) => state.auth.error)
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -27,18 +29,18 @@ function Login() {
     setFormError('')
 
     try {
-      // unwrap() renvoie le token si la connexion réussit, sinon lance le message d'erreur
+      // unwrap() lance une erreur si la connexion échoue : on reste alors sur la page
       await dispatch(login({ email: email.trim(), password, remember })).unwrap()
       navigate('/profile')
-    } catch (message) {
-      setFormError(message)
+    } catch {
+      // Le message est déjà dans le store (login.rejected) et affiché sous le formulaire
     }
   }
 
   return (
     <main className="main bg-dark">
       <section className="sign-in-content">
-        <i className="fa fa-user-circle sign-in-icon"></i>
+        <i className="fa fa-user-circle sign-in-icon" aria-hidden="true"></i>
         <h1>Sign In</h1>
         <form onSubmit={handleSubmit} noValidate>
           <div className="input-wrapper">
@@ -70,9 +72,9 @@ function Login() {
             />
             <label htmlFor="remember-me">Remember me</label>
           </div>
-          {formError && (
+          {(formError || authError) && (
             <p className="sign-in-error" role="alert">
-              {formError}
+              {formError || authError}
             </p>
           )}
           <button

@@ -1,5 +1,8 @@
 import './Footer.scss'
 
+/**
+ * Pied de page commun à toutes les pages.
+ */
 function Footer() {
   return (
     <footer className="footer">

@@ -45,5 +45,8 @@ export async function request(path, { method = 'GET', body, token } = {}) {
   if (!response.ok) {
     throw createApiError(json?.message ?? `Error ${response.status}`, response.status)
   }
+  if (!json) {
+    throw createApiError('Unexpected server response. Please try again later.', response.status)
+  }
   return json.body
 }

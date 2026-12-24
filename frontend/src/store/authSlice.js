@@ -34,10 +34,11 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    logout(state) {
+    // Le message facultatif est affiché sur la page de connexion (session expirée)
+    logout(state, action) {
       state.token = null
       state.status = 'idle'
-      state.error = null
+      state.error = action.payload ?? null
     },
   },
   extraReducers: (builder) => {
@@ -62,11 +63,12 @@ export const { logout } = authSlice.actions
 /**
  * Déconnexion : efface le token du navigateur puis vide le store.
  * Thunk écrit à la main car le reducer logout ne doit pas toucher au stockage.
+ * @param {string} [message] - raison affichée sur la page de connexion
  */
-export function signOut() {
+export function signOut(message) {
   return (dispatch) => {
     clearToken()
-    dispatch(logout())
+    dispatch(logout(message))
   }
 }
 

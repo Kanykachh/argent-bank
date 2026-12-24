@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import { getUserProfile, updateUserProfile } from '../services/userService'
-import { logout, signOut } from './authSlice'
+import { login, logout, signOut } from './authSlice'
+
+const SESSION_EXPIRED = 'Your session has expired. Please sign in again.'
 
 /**
  * Charge le profil avec le token du store.
@@ -13,8 +15,8 @@ export const fetchProfile = createAsyncThunk(
       return await getUserProfile(getState().auth.token)
     } catch (error) {
       if (error.status === 401) {
-        dispatch(signOut())
-        return rejectWithValue('Your session has expired. Please sign in again.')
+        dispatch(signOut(SESSION_EXPIRED))
+        return rejectWithValue(SESSION_EXPIRED)
       }
       const message =
         error.status === 0
@@ -40,8 +42,8 @@ export const updateProfile = createAsyncThunk(
       return await updateUserProfile(getState().auth.token, names)
     } catch (error) {
       if (error.status === 401) {
-        dispatch(signOut())
-        return rejectWithValue('Your session has expired. Please sign in again.')
+        dispatch(signOut(SESSION_EXPIRED))
+        return rejectWithValue(SESSION_EXPIRED)
       }
       const message =
         error.status === 0
@@ -80,8 +82,10 @@ const userSlice = createSlice({
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.profile = action.payload
       })
-      // À la déconnexion, on oublie le profil de l'utilisateur précédent
+      // À la déconnexion et à chaque nouvelle connexion, on oublie le profil
+      // précédent (une réponse arrivée après la déconnexion ne reste pas affichée)
       .addCase(logout, () => initialState)
+      .addCase(login.fulfilled, () => initialState)
   },
 })
 

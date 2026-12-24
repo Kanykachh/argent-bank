@@ -6,6 +6,9 @@ import Login from './pages/Login'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 
+/**
+ * Routes de l'application. /profile n'est accessible qu'une fois connecté.
+ */
 function App() {
   return (
     <Routes>
