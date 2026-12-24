@@ -1,3 +1,4 @@
+import { useSelector } from 'react-redux'
 import Account from '../components/Account'
 import './Profile.scss'
 
@@ -24,10 +25,26 @@ const ACCOUNTS = [
  * Page profil de l'utilisateur connecté : message d'accueil et comptes.
  */
 function Profile() {
+  const profile = useSelector((state) => state.user.profile)
+  const error = useSelector((state) => state.user.error)
+
   return (
     <main className="main bg-dark">
       <div className="header">
-        <h1>Welcome back</h1>
+        <h1>
+          Welcome back
+          {profile && (
+            <>
+              <br />
+              {profile.firstName} {profile.lastName}!
+            </>
+          )}
+        </h1>
+        {error && (
+          <p className="profile-error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="button" className="edit-button">
           Edit Name
         </button>

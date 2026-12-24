@@ -13,3 +13,13 @@ export async function loginUser(email, password) {
   })
   return body.token
 }
+
+/**
+ * Récupère le profil de l'utilisateur connecté.
+ * L'API lit le profil avec POST (et non GET) : on suit sa documentation.
+ * @param {string} token
+ * @returns {Promise<{id: string, email: string, firstName: string, lastName: string}>}
+ */
+export function getUserProfile(token) {
+  return request('/user/profile', { method: 'POST', token })
+}

@@ -6,10 +6,11 @@ import './Header.scss'
 
 /**
  * Barre de navigation : logo vers l'accueil, puis "Sign In" si personne
- * n'est connecté, "Sign Out" sinon.
+ * n'est connecté, sinon le prénom (lien vers le profil) et "Sign Out".
  */
 function Header() {
   const token = useSelector((state) => state.auth.token)
+  const profile = useSelector((state) => state.user.profile)
   const dispatch = useDispatch()
 
   return (
@@ -24,14 +25,21 @@ function Header() {
       </Link>
       <div>
         {token ? (
-          // Le lien ramène à l'accueil, le clic vide la session
-          <Link
-            className="main-nav-item"
-            to="/"
-            onClick={() => dispatch(signOut())}
-          >
-            <i className="fa fa-sign-out"></i> Sign Out
-          </Link>
+          <>
+            {profile && (
+              <Link className="main-nav-item" to="/profile">
+                <i className="fa fa-user-circle"></i> {profile.firstName}
+              </Link>
+            )}
+            {/* Le lien ramène à l'accueil, le clic vide la session */}
+            <Link
+              className="main-nav-item"
+              to="/"
+              onClick={() => dispatch(signOut())}
+            >
+              <i className="fa fa-sign-out"></i> Sign Out
+            </Link>
+          </>
         ) : (
           <Link className="main-nav-item" to="/login">
             <i className="fa fa-user-circle"></i> Sign In
