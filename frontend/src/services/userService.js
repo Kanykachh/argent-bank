@@ -23,3 +23,17 @@ export async function loginUser(email, password) {
 export function getUserProfile(token) {
   return request('/user/profile', { method: 'POST', token })
 }
+
+/**
+ * Enregistre le nouveau prénom et le nouveau nom, et renvoie le profil à jour.
+ * @param {string} token
+ * @param {{firstName: string, lastName: string}} names
+ * @returns {Promise<{id: string, email: string, firstName: string, lastName: string}>}
+ */
+export function updateUserProfile(token, { firstName, lastName }) {
+  return request('/user/profile', {
+    method: 'PUT',
+    token,
+    body: { firstName, lastName },
+  })
+}

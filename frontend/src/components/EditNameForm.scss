@@ -1,0 +1,45 @@
+@use '../styles/variables' as *;
+
+.edit-name-fields,
+.edit-name-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.edit-name-fields input {
+  box-sizing: border-box;
+  width: 200px;
+  max-width: 100%;
+  padding: 10px;
+  font-size: 1rem;
+  border: 1px solid $color-border;
+  border-radius: 3px;
+}
+
+.edit-name-buttons {
+  margin-top: 1rem;
+}
+
+.edit-name-button {
+  width: 120px;
+  padding: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  background-color: $color-white;
+  color: $color-edit;
+  border: 2px solid $color-edit;
+  border-radius: 3px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.edit-name-error {
+  margin: 1rem 0 0;
+  font-weight: bold;
+}

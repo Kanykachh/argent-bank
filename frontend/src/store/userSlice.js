@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { getUserProfile } from '../services/userService'
+import { getUserProfile, updateUserProfile } from '../services/userService'
 import { logout, signOut } from './authSlice'
 
 /**
@@ -29,6 +29,29 @@ export const fetchProfile = createAsyncThunk(
   },
 )
 
+/**
+ * Enregistre le prénom et le nom. Le formulaire gère lui-même l'attente et
+ * l'erreur (avec unwrap), le store ne garde que le profil à jour.
+ */
+export const updateProfile = createAsyncThunk(
+  'user/updateProfile',
+  async (names, { getState, dispatch, rejectWithValue }) => {
+    try {
+      return await updateUserProfile(getState().auth.token, names)
+    } catch (error) {
+      if (error.status === 401) {
+        dispatch(signOut())
+        return rejectWithValue('Your session has expired. Please sign in again.')
+      }
+      const message =
+        error.status === 0
+          ? error.message
+          : 'Unable to save your name. Please try again later.'
+      return rejectWithValue(message)
+    }
+  },
+)
+
 const initialState = {
   profile: null,
   status: 'idle',
@@ -52,6 +75,10 @@ const userSlice = createSlice({
       .addCase(fetchProfile.rejected, (state, action) => {
         state.status = 'failed'
         state.error = action.payload
+      })
+      // On reprend le profil renvoyé par le serveur, la source de vérité
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.profile = action.payload
       })
       // À la déconnexion, on oublie le profil de l'utilisateur précédent
       .addCase(logout, () => initialState)

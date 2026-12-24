@@ -1,5 +1,8 @@
-import { useSelector } from 'react-redux'
+import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import Account from '../components/Account'
+import EditNameForm from '../components/EditNameForm'
+import { updateProfile } from '../store/userSlice'
 import './Profile.scss'
 
 // Comptes affichés en dur, repris de designs/user.html (pas de route API pour les comptes)
@@ -22,18 +25,27 @@ const ACCOUNTS = [
 ]
 
 /**
- * Page profil de l'utilisateur connecté : message d'accueil et comptes.
+ * Page profil de l'utilisateur connecté : message d'accueil, modification
+ * du nom et comptes.
  */
 function Profile() {
   const profile = useSelector((state) => state.user.profile)
   const error = useSelector((state) => state.user.error)
+  const dispatch = useDispatch()
+  const [isEditing, setIsEditing] = useState(false)
+
+  async function handleSave(firstName, lastName) {
+    // unwrap() relance le message d'erreur, affiché par le formulaire
+    await dispatch(updateProfile({ firstName, lastName })).unwrap()
+    setIsEditing(false)
+  }
 
   return (
     <main className="main bg-dark">
       <div className="header">
         <h1>
           Welcome back
-          {profile && (
+          {profile && !isEditing && (
             <>
               <br />
               {profile.firstName} {profile.lastName}!
@@ -45,9 +57,23 @@ function Profile() {
             {error}
           </p>
         )}
-        <button type="button" className="edit-button">
-          Edit Name
-        </button>
+        {isEditing ? (
+          <EditNameForm
+            firstName={profile.firstName}
+            lastName={profile.lastName}
+            onSave={handleSave}
+            onCancel={() => setIsEditing(false)}
+          />
+        ) : (
+          <button
+            type="button"
+            className="edit-button"
+            onClick={() => setIsEditing(true)}
+            disabled={!profile}
+          >
+            Edit Name
+          </button>
+        )}
       </div>
       <h2 className="sr-only">Accounts</h2>
       {ACCOUNTS.map((account) => (
