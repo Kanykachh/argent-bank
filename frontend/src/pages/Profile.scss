@@ -1,0 +1,15 @@
+@use '../styles/variables' as *;
+
+.header {
+  color: $color-white;
+  margin-bottom: 2rem;
+}
+
+.edit-button {
+  border-color: $color-primary;
+  background-color: $color-primary;
+  color: $color-white;
+  font-weight: bold;
+  padding: 10px;
+  cursor: pointer;
+}
