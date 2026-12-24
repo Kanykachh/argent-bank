@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router'
+import { login } from '../store/authSlice'
 import './Login.scss'
 
 /**
@@ -9,8 +12,11 @@ function Login() {
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(false)
   const [formError, setFormError] = useState('')
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const isLoading = useSelector((state) => state.auth.status === 'loading')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     // L'API ne vérifie pas les champs vides : on le fait ici
@@ -19,6 +25,14 @@ function Login() {
       return
     }
     setFormError('')
+
+    try {
+      // unwrap() renvoie le token si la connexion réussit, sinon lance le message d'erreur
+      await dispatch(login({ email: email.trim(), password, remember })).unwrap()
+      navigate('/profile')
+    } catch (message) {
+      setFormError(message)
+    }
   }
 
   return (
@@ -61,8 +75,12 @@ function Login() {
               {formError}
             </p>
           )}
-          <button type="submit" className="sign-in-button">
-            Sign In
+          <button
+            type="submit"
+            className="sign-in-button"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
       </section>

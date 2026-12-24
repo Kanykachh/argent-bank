@@ -1,5 +1,26 @@
-import { createSlice } from '@reduxjs/toolkit'
-import { readToken } from '../services/tokenStorage'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { loginUser } from '../services/userService'
+import { readToken, saveToken } from '../services/tokenStorage'
+
+/**
+ * Connexion : appelle l'API puis range le token selon "Remember me".
+ * createAsyncThunk envoie tout seul les actions pending, fulfilled et rejected.
+ */
+export const login = createAsyncThunk(
+  'auth/login',
+  async ({ email, password, remember }, { rejectWithValue }) => {
+    try {
+      const token = await loginUser(email, password)
+      saveToken(token, remember)
+      return token
+    } catch (error) {
+      // L'API répond 400 pour un e-mail inconnu comme pour un mauvais mot de passe
+      const message =
+        error.status === 400 ? 'Invalid email or password.' : error.message
+      return rejectWithValue(message)
+    }
+  },
+)
 
 // Au démarrage, on reprend le token enregistré : un rechargement de page
 // ne déconnecte pas l'utilisateur
@@ -18,6 +39,21 @@ const authSlice = createSlice({
       state.status = 'idle'
       state.error = null
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(login.pending, (state) => {
+        state.status = 'loading'
+        state.error = null
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        state.status = 'succeeded'
+        state.token = action.payload
+      })
+      .addCase(login.rejected, (state, action) => {
+        state.status = 'failed'
+        state.error = action.payload
+      })
   },
 })
 
