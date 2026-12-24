@@ -1,0 +1,22 @@
+@use '../styles/variables' as *;
+
+// Même encadré blanc que la page de connexion
+.not-found {
+  box-sizing: border-box;
+  background-color: $color-white;
+  width: 300px;
+  max-width: calc(100% - 2rem);
+  margin: 3rem auto;
+  padding: 2rem;
+}
+
+.not-found-title {
+  margin-top: 0;
+  font-size: 4rem;
+  color: $color-primary;
+}
+
+.not-found-link {
+  font-weight: bold;
+  color: $color-text;
+}

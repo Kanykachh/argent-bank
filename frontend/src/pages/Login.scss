@@ -4,6 +4,7 @@
   box-sizing: border-box;
   background-color: $color-white;
   width: 300px;
+  max-width: calc(100% - 2rem);
   margin: 0 auto;
   margin-top: 3rem;
   padding: 2rem;
