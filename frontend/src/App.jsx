@@ -1,10 +1,16 @@
+import { Routes, Route } from 'react-router'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Login from './pages/Login'
+
 function App() {
   return (
-    <main className="main">
-      <h1>
-        <i className="fa fa-user-circle"></i> Argent Bank
-      </h1>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="login" element={<Login />} />
+      </Route>
+    </Routes>
   )
 }
 
